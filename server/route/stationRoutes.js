@@ -12,7 +12,7 @@ const {
 
 const router = express.Router();
 
-router.get("/", authMiddleware, getStations);
+router.get("/", getStations);
 router.delete(
     "/:id",
     authMiddleware,

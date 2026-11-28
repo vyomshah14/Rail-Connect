@@ -31,7 +31,7 @@ const createBooking = async (req, res, next) => {
             });
         }
 
-        const pnr = `RC${Date.now()}`;
+        const pnr = `RC${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
 
         const seatNumber = `S1-${train.totalSeats - train.availableSeats + 1}`;
 
