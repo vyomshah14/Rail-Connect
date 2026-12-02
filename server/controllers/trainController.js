@@ -1,5 +1,19 @@
 const Train = require("../models/Train");
 
+const parsePagination = (page = 1, limit = 10) => {
+  const parsedPage = Number.parseInt(page, 10);
+  const parsedLimit = Number.parseInt(limit, 10);
+  const pageNumber = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+  const limitNumber = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : 10;
+  return {
+    pageNumber,
+    limitNumber,
+    skip: (pageNumber - 1) * limitNumber,
+  };
+};
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const getTrains = async (req, res, next) => {
   try {
     const {
@@ -10,9 +24,7 @@ const getTrains = async (req, res, next) => {
       page = 1,
       limit = 10,
     } = req.query;
-    const pageNumber = Number(page);
-    const limitNumber = Number(limit);
-    const skip = (pageNumber - 1) * limitNumber;
+    const { pageNumber, limitNumber, skip } = parsePagination(page, limit);
 
     let sortOption = {};
 
@@ -27,16 +39,17 @@ const getTrains = async (req, res, next) => {
     }
     const filter = {};
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
         {
           trainName: {
-            $regex: search,
+            $regex: safeSearch,
             $options: "i",
           },
         },
         {
           trainNumber: {
-            $regex: search,
+            $regex: safeSearch,
             $options: "i",
           },
         },
@@ -153,4 +166,6 @@ module.exports = {
   getTrainById,
   updateTrain,
   deleteTrain,
+  parsePagination,
+  escapeRegex,
 };
